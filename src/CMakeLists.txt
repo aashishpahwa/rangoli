@@ -49,6 +49,7 @@ if (WIN32)
     list(APPEND SOURCE_LIST
         audiocaptureworker.h audiocaptureworker.cpp
         audiocapture.h audiocapture.cpp
+        audioanalyzer.h audioanalyzer.cpp
     )
 elseif(APPLE)
     list(APPEND SOURCE_LIST ${MACOS_APP_ICON})
