@@ -89,7 +89,12 @@ if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     target_compile_options(rangoli PRIVATE -Wpessimizing-move -Wpedantic)
 endif()
 
-target_compile_options(rangoli PRIVATE -Wall -Wextra -Werror)
+if (MSVC)
+    # C4456: declaration hides previous local declaration (pre-existing upstream shadowing, harmless)
+    target_compile_options(rangoli PRIVATE /W4 /WX /wd4456)
+else()
+    target_compile_options(rangoli PRIVATE -Wall -Wextra -Werror)
+endif()
 
 target_link_libraries(rangoli
     PRIVATE Qt6::Quick Qt6::Svg
