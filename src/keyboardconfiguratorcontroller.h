@@ -79,6 +79,15 @@ public:
     explicit KeyboardConfiguratorController(QObject *parent = nullptr);    
 
     static constexpr int BufferSize = 65;
+    static constexpr int CustomLightModeBuffersSize = 7;
+
+    // Builds the raw HID feature-report buffers for a Custom light-mode frame:
+    // one 0x0a-prefixed section per CustomLightModeBuffersSize chunk of the
+    // keyboard's per-key RGB layout. Shared by saveToKeyboard() and by
+    // anything else (e.g. MusicSyncController) that needs to push a live
+    // per-key colour frame using the same reverse-engineered packet format.
+    static QList<QByteArray> buildCustomLightBuffers(const QHash<int, QColor>& coloursByKeyIndex,
+                                                       const Keyboard& keyboard);
 
     const bool& randomColours();
     const QColor& selectedColour();
@@ -186,7 +195,6 @@ private:
     QPointer<CustomMappedKeys> m_customMappedKeys;
 
     static constexpr int KeyMapBuffersSize = 9;
-    static constexpr int CustomLightModeBuffersSize = 7;
 
     QByteArray getStandardLightBuffer();
     void setStandardLightBufferBetter(unsigned char* buffer);

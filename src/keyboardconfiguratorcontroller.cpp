@@ -548,6 +548,55 @@ void KeyboardConfiguratorController::saveProfile()
     settings.endGroup();
 }
 
+QList<QByteArray> KeyboardConfiguratorController::buildCustomLightBuffers(
+    const QHash<int, QColor>& coloursByKeyIndex, const Keyboard& keyboard)
+{
+    unsigned char ledFullBuffer[CustomLightModeBuffersSize * BufferSize];
+    std::fill_n(ledFullBuffer, CustomLightModeBuffersSize * BufferSize, 0x00);
+
+    for (auto it = coloursByKeyIndex.constBegin(); it != coloursByKeyIndex.constEnd(); ++it)
+    {
+        const Key& key = keyboard.keys.at(it.key());
+        const QColor& colour = it.value();
+
+        int lbi = key.bufferIndex * 3;
+        ledFullBuffer[lbi] = static_cast<unsigned char>(colour.red());
+        ledFullBuffer[lbi + 1] = static_cast<unsigned char>(colour.green());
+        ledFullBuffer[lbi + 2] = static_cast<unsigned char>(colour.blue());
+    }
+
+    QList<QByteArray> result;
+    result.reserve(CustomLightModeBuffersSize);
+
+    int ledBufferIndex = 0;
+
+    for (int i = 0; i < CustomLightModeBuffersSize; i++)
+    {
+        QByteArray buffer(BufferSize, 0x00);
+
+        buffer[0] = 0x0a;
+        buffer[1] = static_cast<char>(CustomLightModeBuffersSize);
+        buffer[2] = static_cast<char>(i + 1);
+
+        if (i == 0)
+        {
+            buffer[3] = 0x03;
+            buffer[4] = 0x7e;
+            buffer[5] = 0x01;
+        }
+
+        for (int bufferIndex = ((i == 0) ? 6 : 3 ); bufferIndex < BufferSize; bufferIndex++)
+        {
+            buffer[bufferIndex] = static_cast<char>(ledFullBuffer[ledBufferIndex]);
+            ledBufferIndex++;
+        }
+
+        result.append(buffer);
+    }
+
+    return result;
+}
+
 void KeyboardConfiguratorController::saveToKeyboard()
 {
     qInfo() << "Save to keyboard" << selectedKeyboard().id;
@@ -563,46 +612,14 @@ void KeyboardConfiguratorController::saveToKeyboard()
 
     if (isCustomLightModeSelected())
     {
-        unsigned char ledFullBuffer[CustomLightModeBuffersSize * BufferSize];
-        std::fill_n(ledFullBuffer, CustomLightModeBuffersSize * BufferSize, 0x00);
+        const QList<QByteArray> customLightBuffers =
+            buildCustomLightBuffers(m_customLightModeKeys->keys(), selectedKeyboard());
 
-        for (int i = 0; i < m_customLightModeKeys->keyIndexes().size(); i++)
+        for (const QByteArray& customLightBuffer : customLightBuffers)
         {
-            auto keyIndex = m_customLightModeKeys->keyIndexes().at(i);
-            const Key& key = selectedKeyboard().keys.at(keyIndex);
-            const QColor& colour = m_customLightModeKeys->keys()[keyIndex];
-
-            int lbi = key.bufferIndex * 3;
-            ledFullBuffer[lbi] = colour.red();
-            ledFullBuffer[lbi + 1] = colour.green();
-            ledFullBuffer[lbi + 2] = colour.blue();
-        }
-
-        int ledBufferIndex = 0;
-
-        for (int i = 0; i < CustomLightModeBuffersSize; i++)
-        {
-            unsigned char* buffer = new unsigned char[BufferSize];
-            std::fill_n(buffer, BufferSize, 0x00);
-
-            buffer[0] = 0x0a;
-            buffer[1] = CustomLightModeBuffersSize;
-            buffer[2] = i + 1;
-
-            if (i == 0)
-            {
-                buffer[3] = 0x03;
-                buffer[4] = 0x7e;
-                buffer[5] = 0x01;
-            }
-
-            for (int bufferIndex = ((i == 0) ? 6 : 3 ); bufferIndex < BufferSize; bufferIndex++)
-            {
-                buffer[bufferIndex] = ledFullBuffer[ledBufferIndex];
-                ledBufferIndex++;
-            }
-
-            buffers[buffersIndex++] = buffer;
+            unsigned char* rawBuffer = new unsigned char[BufferSize];
+            std::memcpy(rawBuffer, customLightBuffer.constData(), BufferSize);
+            buffers[buffersIndex++] = rawBuffer;
         }
     }
 
