@@ -44,6 +44,12 @@ set(MACOS_APP_ICON "${CMAKE_SOURCE_DIR}/icons/rangoli.icns")
 
 if (WIN32)
     list(APPEND SOURCE_LIST icon_windows.rc)
+
+    # Music sync: WASAPI loopback capture is Windows-only for now.
+    list(APPEND SOURCE_LIST
+        audiocaptureworker.h audiocaptureworker.cpp
+        audiocapture.h audiocapture.cpp
+    )
 elseif(APPLE)
     list(APPEND SOURCE_LIST ${MACOS_APP_ICON})
 endif()
@@ -99,6 +105,12 @@ endif()
 target_link_libraries(rangoli
     PRIVATE Qt6::Quick Qt6::Svg
     PRIVATE hidapi::hidapi)
+
+if (WIN32)
+    # WASAPI loopback capture (audiocaptureworker.cpp) needs COM (CoCreateInstance,
+    # CoInitializeEx, etc, from ole32.dll).
+    target_link_libraries(rangoli PRIVATE ole32)
+endif()
 
 install(TARGETS rangoli
     BUNDLE DESTINATION ${CMAKE_INSTALL_PREFIX}
