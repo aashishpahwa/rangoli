@@ -55,6 +55,8 @@ void HIDConnectionWorker::exit()
 {
     qDebug() << "Exit HID Connection Worker";
 
+    endLightStream();
+
     if (m_HIDInitSuccessful)
     {
         hid_exit();
@@ -268,6 +270,56 @@ void HIDConnectionWorker::sendData(const QString &path, unsigned char** buffers,
     emit dataSentSuccessfully();
 
     hid_close(handle);
+}
+
+void HIDConnectionWorker::beginLightStream(const QString &path)
+{
+    qInfo() << "Beginning light stream to HID path" << path;
+
+    // Replace any stream that's already open (e.g. keyboard was reselected).
+    endLightStream();
+
+    m_lightStreamHandle = hid_open_path(qPrintable(path));
+
+    if (!m_lightStreamHandle)
+    {
+        qCritical() << "Unable to open device for light stream";
+        emit lightStreamFailed(tr("Failed to open keyboard device for streaming. "
+                                  "Make sure you have sufficient permissions."));
+    }
+}
+
+void HIDConnectionWorker::sendLightStreamFrame(const QList<QByteArray> &buffers)
+{
+    if (!m_lightStreamHandle)
+    {
+        qWarning() << "sendLightStreamFrame called with no active light stream";
+        return;
+    }
+
+    for (const QByteArray& buffer : buffers)
+    {
+        if (hid_send_feature_report(m_lightStreamHandle,
+                                     reinterpret_cast<const unsigned char*>(buffer.constData()),
+                                     buffer.size())
+                != buffer.size())
+        {
+            qCritical() << "Unable to send light stream frame, ending stream";
+            emit lightStreamFailed(tr("Failed to send data to keyboard while streaming. "
+                                      "Music sync has been stopped."));
+            endLightStream();
+            return;
+        }
+    }
+}
+
+void HIDConnectionWorker::endLightStream()
+{
+    if (m_lightStreamHandle)
+    {
+        hid_close(m_lightStreamHandle);
+        m_lightStreamHandle = nullptr;
+    }
 }
 
 bool HIDConnectionWorker::initHIDCol()

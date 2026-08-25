@@ -63,6 +63,20 @@ HIDConnection::HIDConnection(QObject *parent)
         emit failedToSendData(message);
     });
 
+    connect(this, &HIDConnection::beginLightStream,
+            m_worker, &HIDConnectionWorker::beginLightStream);
+
+    connect(this, &HIDConnection::sendLightStreamFrame,
+            m_worker, &HIDConnectionWorker::sendLightStreamFrame);
+
+    connect(this, &HIDConnection::endLightStream,
+            m_worker, &HIDConnectionWorker::endLightStream);
+
+    connect(m_worker, &HIDConnectionWorker::lightStreamFailed,
+            this, [this](const QString& message){
+        emit lightStreamFailed(message);
+    });
+
     connect(this, &HIDConnection::exit,
             m_worker, &HIDConnectionWorker::exit);
 }

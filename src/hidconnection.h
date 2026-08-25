@@ -51,6 +51,16 @@ signals:
     void dataSentSuccessfully();
     void failedToSendData(const QString& message);
 
+    // Persistent-handle streaming path for high-frequency updates (e.g. music
+    // sync), as opposed to sendData() above which opens/closes the HID handle
+    // on every call. beginLightStream() opens the handle once; each
+    // sendLightStreamFrame() call reuses it; endLightStream() closes it.
+    void beginLightStream(const QString& path);
+    void sendLightStreamFrame(const QList<QByteArray>& buffers);
+    void endLightStream();
+
+    void lightStreamFailed(const QString& message);
+
     void exit();
 
 public slots:

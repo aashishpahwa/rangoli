@@ -43,6 +43,8 @@ signals:
     void dataSentSuccessfully();
     void failedToSendData(const QString& message);
 
+    void lightStreamFailed(const QString& message);
+
 public slots:
     void init();
     void exit();
@@ -51,9 +53,15 @@ public slots:
 
     void sendData(const QString& path, unsigned char** buffers, int buffersLength);
 
+    void beginLightStream(const QString& path);
+    void sendLightStreamFrame(const QList<QByteArray>& buffers);
+    void endLightStream();
+
 private:
     bool m_HIDInitSuccessful;
     QJsonObject m_hidColConfig;
+
+    hid_device* m_lightStreamHandle = nullptr;
 
     bool initHIDCol();
 };
