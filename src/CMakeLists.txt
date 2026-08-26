@@ -75,6 +75,7 @@ qt_add_qml_module(rangoli
         EnhancedDialog.qml
         KeyboardMenuButton.qml
         KeyboardConfigurator.qml
+        MusicSyncPanel.qml
         Settings.qml
         Hyperlink.qml
         GlobalProps.qml

@@ -39,6 +39,9 @@ MusicSyncController::MusicSyncController(KeyboardConfiguratorController* keyboar
             this, &MusicSyncController::onLightStreamFailed);
 
     connect(&m_tickTimer, &QTimer::timeout, this, &MusicSyncController::tick);
+
+    connect(m_keyboardController, &KeyboardConfiguratorController::isCustomLightModeSelectedChanged,
+            this, &MusicSyncController::refreshAvailability);
 }
 
 MusicSyncController::~MusicSyncController()

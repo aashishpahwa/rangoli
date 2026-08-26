@@ -524,6 +524,10 @@ Item {
         }
     }
 
+    MusicSyncPanel {
+        id: musicSyncPopup
+    }
+
     Popup {
         id: keyMapNotSupportedPopup
 
@@ -805,6 +809,22 @@ You can create an issue on GitHub, and I can guide you through the steps to accq
                 right: parent.right
                 rightMargin: 20
                 verticalCenter: parent.verticalCenter
+            }
+
+            RoundButton {
+                id: musicSyncButton
+
+                flat: ! keyboardConfiguratorController.musicSync.enabled
+                highlighted: keyboardConfiguratorController.musicSync.enabled
+
+                icon.source: Icons.get(Icons.MusicNote)
+
+                onClicked: musicSyncPopup.open()
+
+                ToolTip.visible: hovered
+                ToolTip.text: qsTr("Music Sync")
+                ToolTip.delay: mainWindowController.toolTipDelay
+                ToolTip.timeout: mainWindowController.toolTipTimeout
             }
 
             RoundButton {

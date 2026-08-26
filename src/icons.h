@@ -39,6 +39,7 @@ public:
         Home,
         Keyboard,
         Light,
+        MusicNote,
         Rangoli,
         Refresh,
         Reset,

@@ -44,6 +44,8 @@ QString Icons::get(const int &icon)
         return u"qrc:/icons/keyboard.svg"_s;
     case Icon::Light:
         return u"qrc:/icons/light.svg"_s;
+    case Icon::MusicNote:
+        return u"qrc:/icons/music_note.svg"_s;
     case Icon::Rangoli:
         return u"qrc:/icons/rangoli.svg"_s;
     case Icon::Refresh:
