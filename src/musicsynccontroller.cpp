@@ -47,7 +47,10 @@ MusicSyncController::MusicSyncController(KeyboardConfiguratorController* keyboar
     connect(m_keyboardController, &KeyboardConfiguratorController::isCustomLightModeSelectedChanged,
             this, &MusicSyncController::refreshAvailability);
 
-    loadSettings();
+    // loadSettings() is NOT called here: this constructor runs before
+    // QGuiApplication sets the organization/application name (see main.cpp),
+    // so QSettings would resolve to the wrong file. It's called from
+    // KeyboardConfiguratorController::init() instead.
 }
 
 MusicSyncController::~MusicSyncController()
@@ -179,6 +182,15 @@ void MusicSyncController::loadSettings()
     m_riskAcknowledged = settings.value(u"risk_acknowledged"_s, false).toBool();
 
     settings.endGroup();
+
+    // QML bindings may already exist by the time this runs.
+    emit subModeChanged();
+    emit colourModeChanged();
+    emit baseColourChanged();
+    emit sensitivityChanged();
+    emit updateRateHzChanged();
+    emit riskAcknowledgedChanged();
+    emit canEnableChanged();
 }
 
 void MusicSyncController::saveSettings()
@@ -329,9 +341,12 @@ QHash<int, QColor> MusicSyncController::computeFrame(const AudioAnalyzer::Result
         const float energy = std::clamp(result.beatEnvelope * gain, 0.0f, 1.0f);
         const QColor colour = colourFor(m_pulseHuePhase / 360.0f, energy);
 
-        for (const Key& key : keyboard.keys)
+        // Hash keys are indexes into keyboard.keys (what
+        // buildCustomLightBuffers expects), NOT Key::bufferIndex - the two
+        // don't share a range (e.g. RK84N: 84 keys, bufferIndex up to 95).
+        for (int i = 0; i < keyboard.keys.size(); i++)
         {
-            frame.insert(key.bufferIndex, colour);
+            frame.insert(i, colour);
         }
 
         return frame;
@@ -350,7 +365,7 @@ QHash<int, QColor> MusicSyncController::computeFrame(const AudioAnalyzer::Result
 
         const float energy = std::clamp(result.bandEnergies.at(bandIndex) * gain, 0.0f, 1.0f);
 
-        frame.insert(key.bufferIndex, colourFor(position, energy));
+        frame.insert(i, colourFor(position, energy));
     }
 
     return frame;

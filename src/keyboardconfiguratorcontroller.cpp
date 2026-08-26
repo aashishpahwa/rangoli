@@ -197,6 +197,11 @@ void KeyboardConfiguratorController::init()
 
     m_connectedKeyboards = mainWindowController->connectedKeyboards();
 
+    // Deferred from the MusicSyncController constructor: QSettings needs the
+    // application/organization name, which is only set once QGuiApplication
+    // exists (after the controllers are constructed in main()).
+    m_musicSyncController->loadSettings();
+
     HIDConnection& connection = HIDConnection::getInstance();
 
     connect(&connection, &HIDConnection::dataSentSuccessfully, this, [this](){
@@ -569,15 +574,35 @@ void KeyboardConfiguratorController::saveProfile()
 QList<QByteArray> KeyboardConfiguratorController::buildCustomLightBuffers(
     const QHash<int, QColor>& coloursByKeyIndex, const Keyboard& keyboard)
 {
-    unsigned char ledFullBuffer[CustomLightModeBuffersSize * BufferSize];
-    std::fill_n(ledFullBuffer, CustomLightModeBuffersSize * BufferSize, 0x00);
+    constexpr int LedFullBufferSize = CustomLightModeBuffersSize * BufferSize;
+
+    unsigned char ledFullBuffer[LedFullBufferSize];
+    std::fill_n(ledFullBuffer, LedFullBufferSize, 0x00);
 
     for (auto it = coloursByKeyIndex.constBegin(); it != coloursByKeyIndex.constEnd(); ++it)
     {
+        // Hash keys are indexes into keyboard.keys, not Key::bufferIndex.
+        // Bounds-check both, so a caller mistake degrades to a skipped key
+        // instead of undefined behaviour on the stack buffer.
+        if (it.key() < 0 || it.key() >= keyboard.keys.size())
+        {
+            qWarning() << "buildCustomLightBuffers: key index" << it.key()
+                       << "out of range for keyboard with" << keyboard.keys.size() << "keys";
+            continue;
+        }
+
         const Key& key = keyboard.keys.at(it.key());
         const QColor& colour = it.value();
 
         int lbi = key.bufferIndex * 3;
+
+        if (lbi < 0 || lbi + 2 >= LedFullBufferSize)
+        {
+            qWarning() << "buildCustomLightBuffers: bufferIndex" << key.bufferIndex
+                       << "exceeds LED buffer capacity";
+            continue;
+        }
+
         ledFullBuffer[lbi] = static_cast<unsigned char>(colour.red());
         ledFullBuffer[lbi + 1] = static_cast<unsigned char>(colour.green());
         ledFullBuffer[lbi + 2] = static_cast<unsigned char>(colour.blue());
