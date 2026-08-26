@@ -77,6 +77,11 @@ public:
     // light mode changes) and auto-disables if it's no longer satisfied.
     Q_INVOKABLE void refreshAvailability();
 
+    // Note: "enabled" is intentionally never persisted - every app launch
+    // starts with music sync off, so it's never silently streaming to the
+    // keyboard again without the user actively turning it back on.
+    void loadSettings();
+
 signals:
     void enabledChanged();
     void canEnableChanged();
@@ -127,6 +132,8 @@ private:
     float m_pulseHuePhase;
 
     QHash<int, QColor> m_lastSentColours;
+
+    void saveSettings();
 
     void startSync();
     void stopSync(bool disable);

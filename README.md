@@ -5,6 +5,10 @@
 
 *Free, Open Source, Lightweight, Cross-platform Software for Royal Kludge Keyboards*
 
+> **This is a fork** of [rnayabed/rangoli](https://github.com/rnayabed/rangoli) that adds a
+> **Music Sync** light mode (see below). Everything else is unchanged from upstream - please
+> direct anything not related to Music Sync to the [original project](https://github.com/rnayabed/rangoli).
+
 ![version](https://img.shields.io/badge/Version-2.0-green)
 ![Total Downloads](https://img.shields.io/github/downloads/rnayabed/rangoli/total?label=Total%20Downloads)
 [![Tip Me via PayPal](https://img.shields.io/badge/PayPal-Tip%20me-blue.svg?logo=paypal)](https://www.paypal.me/rnayabed)
@@ -49,9 +53,10 @@ Therefore, instead of changing the keyboard firmware, this software pretends to 
 - All built-in light modes
 - Per key RGB
 - Per key LED Brightness, Animation and Sleep
+- **Music Sync** *(this fork, Windows only)* - reacts to your system audio in real time.
+  See [Music Sync](#music-sync) below.
 
 ## Planned features
-- Music Mode
 - Custom RGB Patterns
 
 ## Features that will not be worked on
@@ -63,6 +68,30 @@ Therefore, instead of changing the keyboard firmware, this software pretends to 
 **Rangoli is NOT official software. It is a hobby project.**
 
 There is no guarantee that it will work with your keyboard. There is no official documentation for the RK Software protocol, so I had to reverse engineer it based on the RK71RGB N Keyboard. Other keyboards are not guaranteed to work. I am not responsible if you brick your keyboard. 
+
+## Music Sync
+
+*Added in this fork.* Reacts to your system's audio output (via WASAPI loopback capture -
+Windows only) with two sub-modes:
+- **Spectrum** - keyboard columns act like an equalizer, bass on the left through treble on
+  the right.
+- **Pulse** - the whole keyboard flashes on detected beats.
+
+Both support Single/Rainbow/Gradient colour modes, a sensitivity slider, and an update-rate
+slider (5-30 Hz).
+
+**To use it:** select "Custom" light mode for your keyboard and save it at least once via the
+normal UI, then open the new music-note button in the keyboard configurator's header. Music
+Sync only overrides Custom mode's per-key colours on top of that - it doesn't add a new
+hardware light mode of its own.
+
+**Please read before enabling:** this streams frequent updates over the same reverse-engineered,
+undocumented protocol described in the Disclaimer above, which has no known "preview without
+saving" command and (per the disclaimer) has a real bricking report in this project's history.
+There is a first-launch risk acknowledgement checkbox for this reason. The update-rate slider is
+your main lever if you want to be more conservative - lower rates mean fewer writes to the
+keyboard over a listening session. Music Sync never turns itself back on automatically; it starts
+off on every launch.
 
 ## Compile and Run from source
 

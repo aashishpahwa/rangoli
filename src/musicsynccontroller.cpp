@@ -17,8 +17,12 @@
 #include <cmath>
 #include <cstdlib>
 
+#include <QSettings>
+
 #include "keyboardconfiguratorcontroller.h"
 #include "hidconnection.h"
+
+using namespace Qt::Literals::StringLiterals;
 
 namespace {
 
@@ -42,6 +46,8 @@ MusicSyncController::MusicSyncController(KeyboardConfiguratorController* keyboar
 
     connect(m_keyboardController, &KeyboardConfiguratorController::isCustomLightModeSelectedChanged,
             this, &MusicSyncController::refreshAvailability);
+
+    loadSettings();
 }
 
 MusicSyncController::~MusicSyncController()
@@ -107,6 +113,7 @@ void MusicSyncController::setSubMode(SubMode subMode)
     if (m_subMode == subMode) return;
     m_subMode = subMode;
     emit subModeChanged();
+    saveSettings();
 }
 
 void MusicSyncController::setColourMode(ColourMode colourMode)
@@ -114,6 +121,7 @@ void MusicSyncController::setColourMode(ColourMode colourMode)
     if (m_colourMode == colourMode) return;
     m_colourMode = colourMode;
     emit colourModeChanged();
+    saveSettings();
 }
 
 void MusicSyncController::setBaseColour(const QColor &colour)
@@ -121,6 +129,7 @@ void MusicSyncController::setBaseColour(const QColor &colour)
     if (m_baseColour == colour) return;
     m_baseColour = colour;
     emit baseColourChanged();
+    saveSettings();
 }
 
 void MusicSyncController::setSensitivity(int sensitivity)
@@ -129,6 +138,7 @@ void MusicSyncController::setSensitivity(int sensitivity)
     if (m_sensitivity == sensitivity) return;
     m_sensitivity = sensitivity;
     emit sensitivityChanged();
+    saveSettings();
 }
 
 void MusicSyncController::setUpdateRateHz(int hz)
@@ -137,6 +147,7 @@ void MusicSyncController::setUpdateRateHz(int hz)
     if (m_updateRateHz == hz) return;
     m_updateRateHz = hz;
     emit updateRateHzChanged();
+    saveSettings();
 
     if (m_tickTimer.isActive())
     {
@@ -150,6 +161,39 @@ void MusicSyncController::setRiskAcknowledged(bool acknowledged)
     m_riskAcknowledged = acknowledged;
     emit riskAcknowledgedChanged();
     emit canEnableChanged();
+    saveSettings();
+}
+
+void MusicSyncController::loadSettings()
+{
+    QSettings settings;
+    settings.beginGroup(u"music_sync"_s);
+
+    m_subMode = static_cast<SubMode>(settings.value(u"sub_mode"_s,
+        static_cast<int>(SubMode::Spectrum)).toInt());
+    m_colourMode = static_cast<ColourMode>(settings.value(u"colour_mode"_s,
+        static_cast<int>(ColourMode::Rainbow)).toInt());
+    m_baseColour = settings.value(u"base_colour"_s, QColor(Qt::cyan)).value<QColor>();
+    m_sensitivity = std::clamp(settings.value(u"sensitivity"_s, 50).toInt(), 0, 100);
+    m_updateRateHz = std::clamp(settings.value(u"update_rate_hz"_s, 15).toInt(), 5, 30);
+    m_riskAcknowledged = settings.value(u"risk_acknowledged"_s, false).toBool();
+
+    settings.endGroup();
+}
+
+void MusicSyncController::saveSettings()
+{
+    QSettings settings;
+    settings.beginGroup(u"music_sync"_s);
+
+    settings.setValue(u"sub_mode"_s, static_cast<int>(m_subMode));
+    settings.setValue(u"colour_mode"_s, static_cast<int>(m_colourMode));
+    settings.setValue(u"base_colour"_s, m_baseColour);
+    settings.setValue(u"sensitivity"_s, m_sensitivity);
+    settings.setValue(u"update_rate_hz"_s, m_updateRateHz);
+    settings.setValue(u"risk_acknowledged"_s, m_riskAcknowledged);
+
+    settings.endGroup();
 }
 
 void MusicSyncController::startSync()
