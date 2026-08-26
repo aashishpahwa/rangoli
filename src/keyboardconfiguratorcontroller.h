@@ -31,6 +31,7 @@
 #include "keycodemodel.h"
 #include "keycodemodelproxy.h"
 #include "custommappedkeys.h"
+#include "musicsynccontroller.h"
 
 
 class KeyboardConfiguratorController : public QObject
@@ -66,6 +67,8 @@ class KeyboardConfiguratorController : public QObject
     Q_PROPERTY(int topLeftY READ topLeftY CONSTANT)
     Q_PROPERTY(int bottomRightX READ bottomRightX CONSTANT)
     Q_PROPERTY(int bottomRightY READ bottomRightY CONSTANT)
+
+    Q_PROPERTY(MusicSyncController* musicSync READ musicSync CONSTANT)
 
 public:
 
@@ -118,6 +121,13 @@ public:
     const int& topLeftY();
     const int& bottomRightX();
     const int& bottomRightY();
+
+    MusicSyncController* musicSync();
+
+    // Exposed for MusicSyncController: whether a keyboard is currently
+    // selected, and the full Keyboard struct (keys, path, bounds) for it.
+    bool hasSelectedKeyboard();
+    const Keyboard& currentKeyboard();
 
     Q_INVOKABLE Key getKeyByCustomLightModeKeysIndex(int index);
     Q_INVOKABLE Key getKeyByCustomMappedKeysIndex(int index);
@@ -193,6 +203,8 @@ private:
     QPointer<KeyCodeModel> m_keyCodes;
     QPointer<KeyCodeModelProxy> m_keyCodesProxy;
     QPointer<CustomMappedKeys> m_customMappedKeys;
+
+    QPointer<MusicSyncController> m_musicSyncController;
 
     static constexpr int KeyMapBuffersSize = 9;
 

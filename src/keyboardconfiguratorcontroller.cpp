@@ -32,7 +32,8 @@ KeyboardConfiguratorController::KeyboardConfiguratorController(QObject *parent)
       m_brightness{5}, m_animation{5}, m_sleep{5},
       m_keyCodes{new KeyCodeModel{this}},
       m_keyCodesProxy{new KeyCodeModelProxy{this}},
-      m_customMappedKeys{new CustomMappedKeys{this}}
+      m_customMappedKeys{new CustomMappedKeys{this}},
+      m_musicSyncController{new MusicSyncController{this, this}}
 {
     m_keyCodesProxy->setSourceModel(m_keyCodes);
     m_keyCodesProxy->setSortRole(KeyCodeModel::KeyRoles::NameRole);
@@ -158,6 +159,23 @@ const int &KeyboardConfiguratorController::bottomRightX()
 const int &KeyboardConfiguratorController::bottomRightY()
 {
     return selectedKeyboard().bottomRightY;
+}
+
+MusicSyncController *KeyboardConfiguratorController::musicSync()
+{
+    return m_musicSyncController.get();
+}
+
+bool KeyboardConfiguratorController::hasSelectedKeyboard()
+{
+    return m_selectedKeyboardIndex >= 0 &&
+           m_connectedKeyboards &&
+           m_selectedKeyboardIndex < m_connectedKeyboards->keyboards().size();
+}
+
+const Keyboard &KeyboardConfiguratorController::currentKeyboard()
+{
+    return selectedKeyboard();
 }
 
 Key KeyboardConfiguratorController::getKeyByCustomLightModeKeysIndex(int index)
